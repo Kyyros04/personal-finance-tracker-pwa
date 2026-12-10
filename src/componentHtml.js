@@ -17,7 +17,7 @@ const html_=
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">     
 <link rel="stylesheet" href="./src/mycss.css">
-<link rel="manifest" type="application/manifest+json" a href="PWA.webmanifest">
+<link rel="manifest" type="application/manifest+json" href="PWA.webmanifest">
 <link rel="icon" type="image/x-icon" href="/src/icons/favicon.ico" />
 <meta name="description" content="Use this free PWA to manage your expenses">
 </head><body>

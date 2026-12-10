@@ -70,7 +70,7 @@ export default {
 
         function Check(obje){
           if(obje.title==""||obje.tag==""){ warning.value="Tutti i campi devono essere compilati"; return true;}
-          if(items.value[obje.title]){warning.value="esiste già una nota con questo titolo"; return true;}
+          if(items.value[obje.title]){warning.value="esiste gia' una nota con questo titolo"; return true;}
           return false;
         }
         //WATCHERs
