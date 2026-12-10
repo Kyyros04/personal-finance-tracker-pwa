@@ -1,7 +1,7 @@
 // HTML FOR SERVER (SSR)
 const html_=
 `<!DOCTYPE html><html lang="en"><head><title>SawProject-EB</title><meta name="viewport" content="width=device-width, initial-scale=1" name="theme-color"></meta>
-<script type="importmap">{"imports": {"vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js", "firebase/auth": "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js", "firebase/app":"https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js", "firebase/firestore":"https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js" ,"uuid": "https://jspm.dev/uuid"}}</script>
+<script type="importmap">{"imports": {"vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js", "firebase/auth": "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js", "firebase/app":"https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js", "firebase/firestore":"https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js" ,"uuid": "https://jspm.dev/uuid", "chart.js/auto": "https://esm.run/chart.js"}}</script>
 <script type="module" src="/src/client.js"></script>
  <script>
         // Iniettiamo le variabili nel browser prima che parta Vue
@@ -14,7 +14,9 @@ const html_=
           }
         };
       </script>
-<link rel="stylesheet" a href="./src/mycss.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">     
+<link rel="stylesheet" href="./src/mycss.css">
 <link rel="manifest" type="application/manifest+json" a href="PWA.webmanifest">
 <link rel="icon" type="image/x-icon" href="/src/icons/favicon.ico" />
 <meta name="description" content="Use this free PWA to manage your expenses">
@@ -405,137 +407,78 @@ const subComponentTools_Html=`
 
     <div class="area-categorie-wrapper">
 
-        <div class="categories-action-header">
+      <div class="categories-action-header">
         <div class="flex-header-text-combo">
           <h3 class="categories-header-title">Grafici e Analisi</h3>
           <div class="tools-data-type-inline" v-show="itemData_Tools.type!==''">
-            {{itemData_Tools.type}} : {{itemData_Tools.value}}
+            {{itemData_Tools.type}} <span v-if="itemData_Tools.value">: {{itemData_Tools.value}}</span>
           </div>
         </div>
         
-        <!-- Spostato il tuo bottone dentro l'header in modo elegante -->
         <button class="btn-add-category-fixed" @click="OpenToolsGump">
           🔍 Filtra Data
         </button>
       </div>
 
       <div :style="{ display: itemData_Tools.toolsGump }" class="modal">
-      <!-- Modal content -->
+        <!-- Modal content -->
         <div class="modal-content">
-          <span class="close"  @click="CloseToolsGump">&times;</span>
-          <label>Choose a type of date:</label>
+          <span class="close" @click="CloseToolsGump">&times;</span>
+          <label>Period type:</label>
           <br>
-            <select class="type-date-gump" v-model="itemData_Tools.type">
-              <option value="alltime" selected>Alltime</option>
-              <option value="year">Year</option>
-              <option value="month">Month</option>
-              <option value="week">Week</option>
-              <option value="day">Day</option>
-            </select>
+          <select class="type-date-gump" v-model="itemData_Tools.type">
+            <option value="alltime" selected>Alltime</option>
+            <option value="year">Year</option>
+            <option value="month">Month</option>
+            <option value="week">Week</option>
+            <option value="day">Day</option>
+          </select>
+          
+          <label v-show="itemData_Tools.type === 'week'">Pick any day in that week:</label>
+          <label v-show="itemData_Tools.type === 'day'">Pick a day:</label>
+          <label v-show="itemData_Tools.type === 'month'">Pick a month:</label>
+          <label v-show="itemData_Tools.type === 'year'">Enter year (e.g. 2026):</label>
+
           <input type="date" v-model="itemData_Tools.value" class="input-date" :style="{ display: itemData_Tools.dBool }" />
           <input type="month" v-model="itemData_Tools.value" class="input-date" :style="{ display: itemData_Tools.mBool }" />
           <input type="number" v-model="itemData_Tools.value" class="input-date" :style="{ display: itemData_Tools.yBool }" />  
           <br>
-          <div class="btn-modal"  @click="ConfirmDate">Confirm</div>
+          <div class="btn-modal" @click="ConfirmDate">Confirm</div>
           <p class="warning">{{ warning }}</p>
         </div>
       </div>
-      <br>  <!-- day/week -->
-        <div class="list-graph-tab" :style="{ display: itemData_Tools.dBool }">
-          <div class="graph-y-axis" v-if="objView.week.max > 0">
-            <div class="y-tick"><span>{{ Math.round(objView.week.max) }} €</span></div>
-            <div class="y-tick"><span>{{ Math.round(objView.week.max / 2) }} €</span></div>
-            <div class="y-tick"><span>{{ Math.round(objView.week.max / 4) }} €</span></div>
-            <div class="y-tick"><span>0 €</span></div>
-          </div>
-          <div class="graph-columns-container">
-            <div class="graph-column" v-for="day in objView.week.arr">
-              <div class="graph-label">{{objGraphView.tras(day.index)}}</div>
-              <div class="graph-column-value">
-                <div class="graph-column-bar" v-for="(categ,ncateg) in day.value.categ" :style='{background: categ.metadati["color"], height: objGraphView.percent(categ["sum"],objView.week.max)}'></div>
-              </div>
-            </div>
-          </div>
-        </div>  <!-- AllTime --> 
-        <div class="list-graph-tab" :style="{ display: itemData_Tools.aBool }">
-          <div class="graph-y-axis" v-if="objView.all.max > 0">
-            <div class="y-tick"><span>{{ Math.round(objView.all.max) }} €</span></div>
-            <div class="y-tick"><span>{{ Math.round(objView.all.max / 2) }} €</span></div>
-            <div class="y-tick"><span>{{ Math.round(objView.all.max / 4) }} €</span></div>
-            <div class="y-tick"><span>0 €</span></div>
-          </div>
-          <div class="graph-columns-container">
-            <div class="graph-column" v-for="(years,index) in objView.all.years">
-              <div class="graph-label">{{index}}</div>
-              <div class="graph-column-value">
-                <div class="graph-column-bar" v-for="(categ,ncateg) in years.categ" :style='{background: categ.metadati["color"], height: objGraphView.percent(categ["sum"],objView.all.max)}'></div>
-              </div>
-            </div>
-          </div>
-      </div> <!-- Month -->
-        <div class="list-graph-tab-cartesiano" :style="{ display: itemData_Tools.mBool }">
-          
-          <div class="cartesio-y-axis" v-if="objView.month.sum > 0">
-            <div class="y-label-tick"><span>{{ Math.round(objView.month.sum) }}</span></div>
-            <div class="y-label-tick"><span>{{ Math.round(objView.month.sum / 2) }}</span></div>
-            <div class="y-label-tick"><span>{{ Math.round(objView.month.sum / 4) }}</span></div>
-            <div class="y-label-tick"><span>0</span></div>
-          </div>
 
-          <div class="cartesio-plot-area">
-            <div class="cartesio-bar-track" v-for="(day, index) in objView.month.days" :key="index">
-              <div class="graph-column-value-cartesio">
-                <div class="graph-column-bar" v-for="(categ, ncateg) in day.categ" 
-                    :style='{ background: categ.metadati["color"], height: objGraphView.percent(categ["sum"], objView.month.sum) }'>
-                </div>
-              </div>
-            </div>
+      <!-- Griglia Grafici Chart.js -->
+      <div class="charts-bento-grid" v-show="itemData_Tools.tabBool === 'block'">
+        
+        <!-- Card 1: Andamento Temporale (Barre) -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h4>Andamento Temporale</h4>
+            <span class="chart-badge">{{ itemData_Tools.type || 'alltime' }}</span>
           </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
 
-          <div class="cartesio-corner-space"></div>
+        <!-- Card 2: Ripartizione Categorie (Ciambella) -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h4>Ripartizione Categorie</h4>
+            <span class="chart-badge">Tot: {{ Math.round(objGraphView.sum) }} €</span>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="donutChart"></canvas>
+          </div>
+        </div>
 
-          <div class="cartesio-x-axis">
-            <div class="x-label-tick" v-for="(day, index) in objView.month.days" :key="index">
-              {{ index }}
-            </div>
-          </div>
-
-        </div> <!-- Year -->
-        <div class="list-graph-tab" :style="{ display: itemData_Tools.yBool }">
-          <div class="graph-y-axis" v-if="objView.year.max > 0">
-            <div class="y-tick"><span>{{ Math.round(objView.year.max) }} €</span></div>
-            <div class="y-tick"><span>{{ Math.round(objView.year.max / 2) }} €</span></div>
-            <div class="y-tick"><span>{{ Math.round(objView.year.max / 4) }} €</span></div>
-            <div class="y-tick"><span>0 €</span></div>
-          </div>
-          <div class="graph-columns-container">
-            <div class="graph-column" v-for="(months,index) in objView.year.months">
-              <div class="graph-label">{{objGraphView.trasmonth(index)}}</div>
-              <div class="graph-column-value">
-                <div class="graph-column-bar" v-for="(categ,ncateg) in months.categ" :style='{background: categ.metadati["color"], height: objGraphView.percent(categ["sum"], objView.year.max)}'></div>
-              </div>
-            </div>
-          </div>
-      </div>  <!-- Horizontal Graph -->
-      <div class="list-graph-sum" :style="{ display: itemData_Tools.sumBool }">
-        <li class="item-graph" v-for="item in objView.h_bar" :key="item.nCateg">
-          
-          <!-- Colonna 1: Nome Categoria (Protetto da testi troppo lunghi) -->
-          <div class="graph-ncateg" :title="item.nCateg">{{ item.nCateg }}</div>
-          
-          <!-- Colonna 2: Il binario della barra (Utile per dare profondità) -->
-          <div class="graph-track">
-            <div class="graph-sum" :style='{ background: item.color, width: objGraphView.percent(item.sum, objGraphView.sum) }'></div>
-          </div>
-          
-          <!-- Colonna 3: Il prezzo finale allineato a destra -->
-          <div class="graph-value-text">{{ item.sum }} €</div>
-          
-        </li>
       </div>
+
     </div>
   </div>
 `;
+
 
 const componentSpese_Html=`
 <div class="componentSpese" :style="{ display: displayAppSpese.display }"> 
